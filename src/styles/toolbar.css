@@ -64,9 +64,12 @@ body {
   cursor: pointer;
 }
 
-.toolbar-button:hover:not(:disabled),
-.tool-group-button:hover {
-  background: #eef2f8;
+/* Only where a pointer hovers: on a touch screen the grey stayed after a tap (the family's toolbars, 2026-12-13). */
+@media (hover: hover) {
+  .toolbar-button:hover:not(:disabled),
+  .tool-group-button:hover {
+    background: #eef2f8;
+  }
 }
 
 .tool-group-button.is-active {
@@ -150,8 +153,11 @@ body {
   cursor: pointer;
 }
 
-.tool-menu-item:hover:not(:disabled) {
-  background: #eef2f8;
+/* Only where a pointer hovers: on a touch screen the grey stayed after a tap (the family's toolbars, 2026-12-13). */
+@media (hover: hover) {
+  .tool-menu-item:hover:not(:disabled) {
+    background: #eef2f8;
+  }
 }
 
 .tool-menu-item:disabled {
@@ -226,8 +232,11 @@ body {
   cursor: pointer;
 }
 
-.more-menu-group:hover {
-  background: #eef2f8;
+/* Only where a pointer hovers: on a touch screen the grey stayed after a tap (the family's toolbars, 2026-12-13). */
+@media (hover: hover) {
+  .more-menu-group:hover {
+    background: #eef2f8;
+  }
 }
 
 .more-menu-group.is-active {

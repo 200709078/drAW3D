@@ -288,11 +288,11 @@ function createOverflow(
     }
   }
 
-  // Closed: ☰ "Diğer Araçlar"; open: ✕ "Menüyü Kapat" (as in awPDF and drAW).
+  // Closed: ☰ "Menüyü Aç"; open: ✕ "Menüyü Kapat" (the family's shared toolbar style, 2026-12-13).
   const setOpen = (open: boolean) => {
     menu.hidden = !open
     button.setAttribute('aria-expanded', String(open))
-    button.title = open ? 'Menüyü Kapat' : 'Diğer Araçlar'
+    button.title = open ? 'Menüyü Kapat' : 'Menüyü Aç'
     button.setAttribute('aria-label', button.title)
     image.src = open ? './img/close.svg' : './img/menu.svg'
   }

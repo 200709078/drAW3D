@@ -26,7 +26,7 @@ test.describe('☰ menüsü', () => {
     await page.goto('/')
     const button = page.locator('#moreMenuButton')
     const menu = page.locator('#moreMenu')
-    await expect(button).toHaveAttribute('aria-label', 'Diğer Araçlar')
+    await expect(button).toHaveAttribute('aria-label', 'Menüyü Aç')
     await button.tap()
     await expect(menu).toBeVisible()
     await expect(button).toHaveAttribute('aria-label', 'Menüyü Kapat')

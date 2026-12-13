@@ -398,3 +398,121 @@ body {
     height: 44px;
   }
 }
+
+/* Kalem seçiliyken çizim alanının sol üstünde: renk, kalınlık ve Kalemi Temizle (2026-12-13). */
+.ink-palette {
+  position: fixed;
+  top: calc(var(--toolbar-height) + 8px);
+  left: 8px;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100vw - 16px);
+  padding: 5px 6px;
+  border: 1px solid #d6dce8;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+}
+
+.ink-palette[hidden],
+.ink-palette__group[hidden] {
+  display: none;
+}
+
+.ink-palette__group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ink-palette__group + .ink-palette__group {
+  padding-left: 6px;
+  border-left: 1px solid #e2e8f0;
+}
+
+.ink-palette__color,
+.ink-palette__width {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ink-palette__color::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.25);
+}
+
+.ink-palette__width span {
+  display: block;
+  border-radius: 50%;
+}
+
+.ink-palette__color[aria-checked="true"],
+.ink-palette__width[aria-checked="true"] {
+  border-color: var(--toolbar-active-border);
+  background: var(--toolbar-active);
+}
+
+.ink-palette__clear {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid #d6dce8;
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ink-palette__clear:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .ink-palette__color:hover,
+  .ink-palette__width:hover,
+  .ink-palette__clear:hover:not(:disabled) {
+    background: #eef2f8;
+  }
+}
+
+@media (pointer: coarse) {
+  .ink-palette__color,
+  .ink-palette__width {
+    width: 38px;
+    height: 38px;
+  }
+
+  .ink-palette__clear {
+    height: 38px;
+  }
+}
+
+/* Dar ekranda yalnız simge; adı ipucunda ve ekran okuyucuda. */
+@media (max-width: 480px) {
+  .ink-palette__clear span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

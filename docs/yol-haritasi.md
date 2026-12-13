@@ -688,3 +688,27 @@ awPDF) ☰ düğmesinin adı aynı: kapalıyken **"Menüyü Aç"**, açıkken **
 "Menüyü aç/kapat", drAW2D, drAW3D ve awPDF "Diğer Araçlar" diyordu). Araç çubuğu ve menü düğmelerinin üstüne gelince
 grileşmesi yalnız fareyle olur (`@media (hover: hover)`): dokunmatikte dokunulan düğme gri kalıyordu. drAW'da ☰ hâlâ
 "Diğer Araçlar" (kullanıcı drAW'ı bu eşitlemenin dışında tuttu).
+
+## Kalemle açıklama çizimi (2026-12-13, kullanıcı isteği: "draw3d ye de aynı stilde ekleyelim bunu"; uygulandı)
+
+drAW2D 0.1.10'daki kalem (kullanıcı telefonda denedi: "güzel olmuş") aynı stilde drAW3D'ye eklendi:
+- Araç çubuğunda Taşı'nın yanında **Kalem** grubu: kalem, fosforlu kalem, kalem silgisi. Üstte renk ve kalınlık çubuğu ile
+  **Kalemi Temizle** (drAW2D'deki renkler ve kalınlıklar; seçim cihaz tercihi olarak saklanır).
+- **Uzayda yeri:** çizgi, çizmeye başlandığı andaki bakışa dik ve sahnenin merkezinden (kameranın baktığı nokta) geçen düzleme
+  çizilir; sahne döndürülünce şekille birlikte döner, yakınlaştırınca kalınlığı ekranda aynı kalır. Şekillerin önünde durur
+  (asetat gibi, cismin arkasına gizlenmez). Fosforlu kalem kendi üstüne binen yerlerde koyulaşmaz.
+- Tek parmak / fare / kalem çizer ve kalem seçiliyken sahneyi döndürmez; ikinci parmak çizgiyi bırakır, sahneyi yakınlaştırır.
+  Esc ve Android geri tuşu Taşı'ya döner. Kalem silgisi üstünden geçtiği çizgiyi bütünüyle siler.
+- Geri Al / Yinele şekiller ve kalem için tek zaman çizelgesi; kalem seçiliyken kullanılınca kalem seçili kalır. drAW3D'de
+  Temizle düğmesi yok: Dosya → Yeni şekilleri ve kalemi, Kalemi Temizle yalnız kalemi siler.
+- `.drw3`'te isteğe bağlı `ink` alanı (biçim 1 kalır, eski sürüm dosyayı açar ve kalemi görmez); otomatik kayıt, PNG ve
+  Görüntüyü Kopyala kalemi de içerir.
+- Doğrulama: `tests/ink.spec.ts` (4 test: çizim, kameranın dönmemesi, geri al / yinele, Kalemi Temizle, silgi, otomatik kayıt,
+  dokunmatikte ikinci parmak, dosya biçimi).
+
+## Yayın 0.1.8 (2026-12-13, kullanıcı isteği: "yeni sürümleri her yerde yayınlayalım. maDEMatikte de")
+
+İçinde: kalemle açıklama çizimi, ☰ düğmesinin "Menüyü Aç / Menüyü Kapat" adı ve dokunmatikte gri kalmayan düğmeler.
+drAW2D 0.1.10 ile birlikte: GitHub sürümü (etiketi elle başlatılan iş akışı açar), Google Play (`play-Android` AAB'si),
+madematik.com web sürümü ve Projelerim indirme kayıtları.
+

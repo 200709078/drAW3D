@@ -1,19 +1,32 @@
 import type { GeometryObject, ObjectId, ObjectReference } from '../geometry/types'
 import { equalModelGraphs } from './graph-equality'
+import type { InkStroke } from './ink'
 
 export interface DocumentOptions {
   /** Maximum number of undoable edits; the oldest retained state becomes the base. */
   historyLimit?: number
 }
 
+/** One history step: the object graph and the pen strokes. A step that changes only one of them shares the other
+ * with the previous step (snapshots are never changed; strokes are frozen), so a stroke does not copy the graph. */
+interface Snapshot {
+  objects: GeometryObject[]
+  ink: readonly InkStroke[]
+}
+
+const sameInk = (a: readonly InkStroke[], b: readonly InkStroke[]) =>
+  a.length === b.length && a.every((stroke, index) => stroke === b[index])
+
 /** Mutable working models with private, bounded snapshots. No DOM, scene or camera state.
+ * Pen strokes (`ink`) share the same history: undo takes back the last step, a shape or a stroke.
  * Model fields are edited in place; structural changes and history navigation go through
  * this owner. IDs never repeat during a session.
  */
 export class GeometryDocument {
   readonly historyLimit: number
   private working: GeometryObject[] = []
-  private snapshots: GeometryObject[][] = [[]]
+  private workingInk: readonly InkStroke[] = []
+  private snapshots: Snapshot[] = [{ objects: [], ink: [] }]
   private cursor = 0
   private allocatedThrough = 0
   private selected: ObjectReference = null
@@ -28,6 +41,9 @@ export class GeometryDocument {
   }
 
   get objects(): readonly GeometryObject[] { return this.working }
+  get ink(): readonly InkStroke[] { return this.workingInk }
+  /** Replace the strokes (frozen ones); `commit` makes it a history step. */
+  set ink(strokes: readonly InkStroke[]) { this.workingInk = [...strokes] }
   get nextId(): number { return this.allocatedThrough }
   get canUndo(): boolean { return this.cursor > 0 }
   get canRedo(): boolean { return this.cursor + 1 < this.snapshots.length }
@@ -91,11 +107,12 @@ export class GeometryDocument {
     return changed
   }
 
-  /** Start over from these objects with an empty history (a restored autosave). */
-  reset(objects: GeometryObject[]): void {
+  /** Start over from these objects and strokes with an empty history (a restored autosave). */
+  reset(objects: GeometryObject[], ink: readonly InkStroke[] = []): void {
     this.clear()
     this.append(...objects)
-    this.snapshots = [structuredClone(this.working)]
+    this.workingInk = [...ink]
+    this.snapshots = [{ objects: structuredClone(this.working), ink: this.workingInk }]
     this.cursor = 0
   }
 
@@ -131,11 +148,16 @@ export class GeometryDocument {
   commit(): boolean {
     if (this.hasDraft) throw new Error('Yarım çizim tamamlanmadan geçmişe kaydedilemez.')
     // Compare the graph once. No serialization, no clone and no redo truncation on no-op.
-    if (equalModelGraphs(this.working, this.snapshots[this.cursor])) {
+    const previous = this.snapshots[this.cursor]!
+    const sameObjects = equalModelGraphs(this.working, previous.objects)
+    if (sameObjects && sameInk(this.workingInk, previous.ink)) {
       this.editing = false
       return false
     }
-    const snapshot = structuredClone(this.working)
+    const snapshot: Snapshot = {
+      objects: sameObjects ? previous.objects : structuredClone(this.working),
+      ink: this.workingInk,
+    }
     this.snapshots.splice(this.cursor + 1)
     this.snapshots.push(snapshot)
     const excess = this.snapshots.length - this.historyLimit - 1
@@ -160,7 +182,9 @@ export class GeometryDocument {
   }
 
   private restore(): void {
-    this.working = structuredClone(this.snapshots[this.cursor]!)
+    const snapshot = this.snapshots[this.cursor]!
+    this.working = structuredClone(snapshot.objects)
+    this.workingInk = snapshot.ink
     this.selected = null
     this.drafts.clear()
     this.editing = false

@@ -70,6 +70,12 @@ drAW3D ücretsizdir. Öneri ve sorunlar için: destek@madematik.com
 
 Play Console'da sürüm oluşturulurken `<tr-TR>` ile `</tr-TR>` arasına yazılır. En yenisi üstte.
 
+### 0.1.8
+
+<!-- not-0.1.8 -->
+Yeni Kalem grubu: cismin üstüne kalemle yazıp çizerek anlatın. Kalem, fosforlu kalem ve kalem silgisi; renk ve kalınlık seçimi, Kalemi Temizle. Çizgiler sahneyle birlikte döner; Geri Al ile alınır, belgeyle kaydedilir. İki parmakla yakınlaştırmak kalemde de çalışır. Menü düğmesinin adı "Menüyü Aç / Menüyü Kapat" oldu.
+<!-- /not-0.1.8 -->
+
 ### 0.1.7
 
 <!-- not-0.1.7 -->

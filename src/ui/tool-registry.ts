@@ -26,8 +26,11 @@ export type ToolAction =
   | 'octahedron'
   | 'dodecahedron'
   | 'icosahedron'
+  | 'pen'
+  | 'highlighter'
+  | 'inkeraser'
 
-export type ToolGroupId = 'move' | 'point' | 'line' | 'angle' | 'plane' | 'solid' | 'regular'
+export type ToolGroupId = 'move' | 'ink' | 'point' | 'line' | 'angle' | 'plane' | 'solid' | 'regular'
 
 export interface ToolGroup {
   id: ToolGroupId
@@ -47,6 +50,8 @@ export interface ToolDefinition {
 /** Toolbar order. A group appears once it has a tool. */
 export const TOOL_GROUPS: readonly ToolGroup[] = [
   { id: 'move', label: 'Taşı' },
+  // Derste sık kullanılır: dar çubukta ☰'ye en son geçsin, telefonda Araçlar'ın başında dursun (drAW2D gibi).
+  { id: 'ink', label: 'Kalem' },
   { id: 'point', label: 'Nokta' },
   { id: 'line', label: 'Doğrular' },
   { id: 'angle', label: 'Açı' },
@@ -61,6 +66,15 @@ export const TOOLS: readonly ToolDefinition[] = [
     action: 'select', group: 'move', label: 'Seç / Taşı', icon: 'hand.svg',
     instruction: 'Nesne seçiniz veya noktayı sürükleyiniz; boşlukta sürüklemek görünümü döndürür.',
   },
+  {
+    action: 'pen', group: 'ink', label: 'Kalem', icon: 'pen.svg',
+    instruction: 'Cismin üstüne yazıp çiziniz; çizgi sahneyle döner. İki parmakla döndürüp yakınlaştırabilirsiniz. Renk ve kalınlık üstteki çubukta.',
+  },
+  {
+    action: 'highlighter', group: 'ink', label: 'Fosforlu Kalem', icon: 'highlighter.svg',
+    instruction: 'Vurgulamak istediğiniz yerin üstünden geçiniz; altındaki şekil görünür kalır.',
+  },
+  { action: 'inkeraser', group: 'ink', label: 'Kalem Silgisi', icon: 'inkeraser.svg', instruction: 'Silmek istediğiniz kalem çizgisinin üstünden geçiniz; şekiller silinmez.' },
   { action: 'point', group: 'point', label: 'Nokta', icon: 'point.svg', instruction: 'Konum veya bir nesne seçiniz.' },
   { action: 'midpoint', group: 'point', label: 'Orta Nokta', icon: 'midpoint.svg', instruction: 'İki nokta veya bir doğru parçası seçiniz.' },
   {
@@ -123,3 +137,6 @@ export function visibleGroups(): { group: ToolGroup; tools: ToolDefinition[] }[]
     .map(group => ({ group, tools: TOOLS.filter(tool => tool.group === group.id) }))
     .filter(entry => entry.tools.length > 0)
 }
+
+/** Kalem araçları: geometri araçları gibi nokta seçmez, sahnenin üstüne çizer. */
+export const INK_TOOLS: ReadonlySet<ToolAction> = new Set<ToolAction>(['pen', 'highlighter', 'inkeraser'])

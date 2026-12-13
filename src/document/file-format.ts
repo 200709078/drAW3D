@@ -1,5 +1,6 @@
 import { isPoint, references, type GeometryObject, type ObjectId } from '../geometry/types'
 import type { Vec3 } from '../geometry/vec3'
+import { parseInk, serializeInk, type InkStroke } from './ink'
 
 /** drAW3D documents; the family uses .drw (drAW), .drw2 (drAW2D) and .drw3 (drAW3D). */
 export const FILE_EXTENSION = '.drw3'
@@ -17,6 +18,8 @@ export interface CameraPose {
 export interface DocumentFile {
   objects: GeometryObject[]
   camera?: CameraPose
+  /** Kalem çizgileri; isteğe bağlı alan, biçim 1 kalır: eski sürüm dosyayı açar, yalnız kalemi görmez. */
+  ink?: readonly InkStroke[]
 }
 
 export type ParseResult = ({ ok: true } & DocumentFile) | { ok: false; error: string }
@@ -27,7 +30,10 @@ const OBJECT_TYPES: ReadonlySet<string> = new Set([
 ])
 
 export function serializeDocument(file: DocumentFile): string {
-  return JSON.stringify({ app: 'drAW3D', format: FILE_FORMAT, objects: file.objects, ...(file.camera ? { camera: file.camera } : {}) })
+  return JSON.stringify({
+    app: 'drAW3D', format: FILE_FORMAT, objects: file.objects, ...(file.camera ? { camera: file.camera } : {}),
+    ...(file.ink?.length ? { ink: serializeInk(file.ink) } : {}),
+  })
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -59,6 +65,8 @@ export function parseDocument(text: string): ParseResult {
   if (typeof data.format !== 'number' || data.format > FILE_FORMAT) {
     return { ok: false, error: 'Bu belge drAW3D’nin daha yeni bir sürümüyle kaydedilmiş.' }
   }
+  const ink = parseInk(data.ink)
+  if (!ink) return { ok: false, error: 'Belgedeki kalem çizgileri bozuk.' }
   const ids = new Set<ObjectId>()
   for (const object of data.objects as unknown[]) {
     if (!isRecord(object) || !OBJECT_TYPES.has(object.type as string) || typeof object.name !== 'string'
@@ -82,7 +90,7 @@ export function parseDocument(text: string): ParseResult {
     if (object.ownerId !== undefined) linked.push(object.ownerId)
     if (linked.some(id => !ids.has(id))) return { ok: false, error: `${object.name} nesnesinin dayandığı bir nesne belgede yok.` }
   }
-  return { ok: true, objects, camera: cameraOf(data.camera) }
+  return { ok: true, objects, camera: cameraOf(data.camera), ink }
 }
 
 /** The file name without its folder, for the title and messages. */

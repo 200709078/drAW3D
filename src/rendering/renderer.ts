@@ -38,10 +38,11 @@ export function createRenderer(canvas: HTMLCanvasElement): THREE.WebGLRenderer |
   }
   let renderer: THREE.WebGLRenderer
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
+    // Şablon tamponu: fosforlu kalem çizgisi köşelerde koyulaşmasın (rendering/ink-layer.ts).
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: true })
   } catch {
     try {
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: false })
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: false, stencil: true })
     } catch {
       showWebGLError('Tarayıcı WebGL bağlamını oluşturmayı reddetti. Bu genellikle GPU belleği, çok sayıda açık 3B sekme veya geçici bir tarayıcı engellemesi nedeniyle olur.')
       return null

@@ -9,16 +9,18 @@ import {
   DEFAULT_FILE_NAME, FILE_EXTENSION, parseDocument, serializeDocument, type DocumentFile,
 } from '../document/file-format'
 import { GeometryDocument } from '../document/geometry-document'
+import { freezeStroke, strokesAt, type InkStroke, type InkTool } from '../document/ink'
 import { redefineObject } from '../document/redefine'
 import { submitCommand } from '../document/submit'
 import { flatNet } from '../geometry/net-sheet'
 import { partsOf } from '../geometry/parts'
 import { maxUnfoldAngle } from '../geometry/unfold'
 import { isPoint, isPolyhedron, isUnfoldable, type GeometryObject, type ObjectId } from '../geometry/types'
-import type { Vec3 } from '../geometry/vec3'
+import { intersectPlane, pointOnRay, type Vec3 } from '../geometry/vec3'
 import { DISPLAY_NAMES, detectDisplay, displayProfile, type DeviceInfo, type DisplayProfile } from '../rendering/display'
 import { createEnvironment, NEXT_GROUND_MODE, type GroundMode } from '../rendering/environment'
 import { createFrameRenderer } from '../rendering/frame-renderer'
+import { InkLayer } from '../rendering/ink-layer'
 import { LabelLayer } from '../rendering/labels'
 import { netSvg, printPage } from '../rendering/net-svg'
 import { MaterialCache } from '../rendering/materials'
@@ -37,7 +39,8 @@ import { ObjectPanel, type PanelEntry } from '../ui/object-panel'
 import { createSidePanel, NARROW_LAYOUT_QUERY } from '../ui/side-panel'
 import { createToast } from '../ui/toast'
 import { createViewMenu, loadViewOptions } from '../ui/view-menu'
-import type { ToolAction } from '../ui/tool-registry'
+import { createInkPalette } from '../ui/ink-palette'
+import { INK_TOOLS, type ToolAction } from '../ui/tool-registry'
 import { CameraState, type ScreenPoint } from './camera-state'
 import { hitTolerance, nearestPoint, type PointerKind } from './hit-test'
 import {
@@ -110,6 +113,12 @@ export function startApp(): void {
   const materials = new MaterialCache()
   const sync = new SceneSync(scene, materials, labels)
   const doc = new GeometryDocument()
+  const inkLayer = new InkLayer(scene)
+  const inkPalette = createInkPalette(document.getElementById('inkPalette')!, { onClear: clearInk })
+  /** The stroke being drawn, on the plane through the camera's target facing the viewer when it began. */
+  let inkStroke: { tool: InkTool; color: string; width: number; points: number[]; plane: { point: Vec3; normal: Vec3 } } | null = null
+  /** An eraser gesture: strokes go as it passes; the strokes before it come back if it is cancelled. */
+  let erasing: { before: readonly InkStroke[] } | null = null
   const coarse = window.matchMedia('(pointer: coarse)').matches
   const narrow = window.matchMedia(NARROW_LAYOUT_QUERY)
   const showToast = createToast()
@@ -396,6 +405,9 @@ export function startApp(): void {
       arrows: tools.action === 'select' ? select.arrows() : null, view: viewOptions,
     })
     sync.setPreview(tools.preview())
+    inkLayer.sync(doc.ink)
+    inkLayer.setCurrent(inkStroke)
+    inkPalette.setClearEnabled(doc.ink.length > 0)
     panel.render(panelEntries(), activeCardId())
     objectControls.show(controlsState())
     updateActions()
@@ -405,6 +417,7 @@ export function startApp(): void {
 
   /** Leave every gesture and half-finished construction before history or tool changes. */
   function settle(): void {
+    cancelInk()
     animations.clear()
     select.cancelDrag()
     tools.cancel()
@@ -521,7 +534,7 @@ export function startApp(): void {
 
   function documentText(): string {
     const objects = doc.objects.filter(object => !doc.isDraft(object.id)) as GeometryObject[]
-    return serializeDocument({ objects, camera: camera.pose() })
+    return serializeDocument({ objects, camera: camera.pose(), ink: doc.ink })
   }
 
   function autosave(): void {
@@ -550,13 +563,16 @@ export function startApp(): void {
   function loadDocument(file: DocumentFile): boolean {
     settle()
     const previous = structuredClone(doc.objects as GeometryObject[])
+    const previousInk = doc.ink
     try {
       doc.clear()
       doc.append(...file.objects)
+      doc.ink = file.ink ?? []
       commit()
     } catch {
       doc.clear()
       doc.append(...previous)
+      doc.ink = previousInk
       refresh()
       return false
     }
@@ -570,7 +586,9 @@ export function startApp(): void {
 
   function newDocument(): void {
     settle()
-    const changed = doc.clear()
+    const hadInk = doc.ink.length > 0
+    doc.ink = []
+    const changed = doc.clear() || hadInk
     commit()
     fileName = null
     fileTarget = null
@@ -740,6 +758,8 @@ export function startApp(): void {
     currentTool: button('currentTool'),
     panel: document.getElementById('toolsPanel')!,
     onChange(tool, announce) {
+      cancelInk()
+      inkPalette.show(tool.action === 'pen' || tool.action === 'highlighter' ? tool.action : tool.action === 'inkeraser' ? 'eraser' : null)
       select.cancelDrag()
       commitEdit()
       tools.setTool(tool.action as ToolAction)
@@ -852,6 +872,68 @@ export function startApp(): void {
     },
   }, DISPLAY_NAMES[detectDisplay(deviceInfo()).kind])
 
+  // --- Kalem (2026-12-13, drAW2D'deki gibi) ----------------------------------------------
+  /** Where a pixel falls on the stroke's plane. */
+  function inkPoint(spot: ScreenPoint, plane: { point: Vec3; normal: Vec3 }): Vec3 | null {
+    const ray = camera.ray(spot)
+    const t = intersectPlane(ray, plane.point, plane.normal)
+    return t === null ? null : pointOnRay(ray, t)
+  }
+
+  function beginInk(spot: ScreenPoint, kind: PointerKind): void {
+    if (tools.action === 'inkeraser') {
+      erasing = { before: doc.ink }
+      eraseAt(spot, kind)
+      return
+    }
+    const tool = tools.action as InkTool
+    const { x, y, z } = camera.controls.target
+    const plane = { point: { x, y, z }, normal: camera.eye().direction }
+    const start = inkPoint(spot, plane)
+    if (!start) return
+    const { color, width } = inkPalette.style(tool)
+    inkStroke = { tool, color, width, points: [start.x, start.y, start.z], plane }
+    inkLayer.setCurrent(inkStroke)
+    frame.request()
+  }
+
+  /** Bir pikselden kısa adımlar atlanır: çizgi aynı görünür, dosya küçük kalır. */
+  function addInkPoints(spots: readonly ScreenPoint[]): void {
+    if (!inkStroke) return
+    const { points, plane } = inkStroke
+    for (const spot of spots) {
+      const last = camera.toScreen({ x: points[points.length - 3]!, y: points[points.length - 2]!, z: points[points.length - 1]! })
+      if (last && Math.hypot(spot.x - last.x, spot.y - last.y) < 1) continue
+      const point = inkPoint(spot, plane)
+      if (point) points.push(point.x, point.y, point.z)
+    }
+    inkLayer.setCurrent(inkStroke)
+    frame.request()
+  }
+
+  function eraseAt(spot: ScreenPoint, kind: PointerKind): void {
+    const hit = strokesAt(doc.ink, spot, tolerance(kind), point => camera.toScreen(point))
+    if (!hit.size) return
+    doc.ink = doc.ink.filter(stroke => !hit.has(stroke))
+    refresh()
+  }
+
+  /** A stroke being drawn is dropped; strokes an unfinished eraser gesture took come back. */
+  function cancelInk(): void {
+    if (erasing) doc.ink = erasing.before
+    inkStroke = null
+    erasing = null
+  }
+
+  /** Kalemi Temizle: yalnız kalem çizgileri; şekiller kalır. Tek adımda geri alınır. */
+  function clearInk(): void {
+    cancelInk()
+    if (!doc.ink.length) return
+    doc.ink = []
+    commit()
+    refresh()
+  }
+
   // Pointer input. The camera (OrbitControls) listens on the same canvas; a capture listener
   // runs first and decides whether one finger or the left button may turn the camera.
   const pointers = new Set<number>()
@@ -867,7 +949,8 @@ export function startApp(): void {
     pointers.add(event.pointerId)
     commitEdit()
     if (pointers.size > 1) {
-      // A second finger turns the gesture into a camera pinch.
+      // A second finger turns the gesture into a camera pinch; a stroke being drawn is dropped.
+      cancelInk()
       tools.abortGesture()
       select.cancelDrag()
       refreshPreview()
@@ -876,6 +959,11 @@ export function startApp(): void {
     if (event.pointerType === 'mouse' && event.button !== 0) return
     const spot = local(event)
     const kind = pointerKind(event)
+    if (INK_TOOLS.has(tools.action)) {
+      allowCamera(false)
+      beginInk(spot, kind)
+      return
+    }
     if (tools.action !== 'select') {
       allowCamera(false)
       tools.pointerDown(spot, kind)
@@ -891,6 +979,18 @@ export function startApp(): void {
   canvas.addEventListener('pointermove', event => {
     if (pointers.size > 1) return
     const spot = local(event)
+    if (inkStroke || erasing) {
+      // Hızlı kalem hareketinde tarayıcının birleştirdiği ara noktalar da çizgiye girer.
+      const samples = event.getCoalescedEvents?.() ?? []
+      const spots = samples.length ? samples.map(local) : [spot]
+      if (inkStroke) addInkPoints(spots)
+      else for (const at of spots) eraseAt(at, pointerKind(event))
+      return
+    }
+    if (INK_TOOLS.has(tools.action)) {
+      canvas.style.cursor = 'crosshair'
+      return
+    }
     if (select.dragging) {
       select.pointerMove(spot)
       return
@@ -909,6 +1009,21 @@ export function startApp(): void {
   const release = (event: PointerEvent, cancelled: boolean) => {
     if (!pointers.delete(event.pointerId)) return
     if (pointers.size === 0) allowCamera(true)
+    if (inkStroke || erasing) {
+      if (cancelled) {
+        cancelInk()
+      } else {
+        if (inkStroke) {
+          addInkPoints([local(event)])
+          doc.ink = [...doc.ink, freezeStroke(inkStroke)]
+        }
+        inkStroke = null
+        erasing = null
+        commit()
+      }
+      refresh()
+      return
+    }
     if (cancelled) {
       tools.abortGesture()
       select.cancelDrag()
@@ -1067,9 +1182,9 @@ export function startApp(): void {
       return
     }
     const parsed = text ? parseDocument(text) : null
-    if (!parsed?.ok || parsed.objects.length === 0) return
+    if (!parsed?.ok || (parsed.objects.length === 0 && !parsed.ink?.length)) return
     try {
-      doc.reset(parsed.objects)
+      doc.reset(parsed.objects, parsed.ink)
       shapes = resolveAll(doc)
     } catch {
       doc.reset([])

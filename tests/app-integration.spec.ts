@@ -52,7 +52,7 @@ async function buildPrism(page: Page): Promise<void> {
 test('sayfa kabuğu: gruplu araç çubuğu, simgeler, etkisiz düğmeler, hatasız açılış', async ({ page }) => {
   const errors = await open(page)
   await expect(page).toHaveTitle('drAW3D | mADEMatik')
-  await expect(page.locator('#toolGroups .tool-group-button')).toHaveCount(7)
+  await expect(page.locator('#toolGroups .tool-group-button')).toHaveCount(8)
   for (const id of ['undo', 'redo', 'delete', 'hide', 'showAll']) await expect(page.locator(`#${id}`)).toBeDisabled()
   await expect(page.locator('#groundToggle')).toBeEnabled()
   const broken = await page.evaluate(async () => {

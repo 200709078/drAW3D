@@ -712,3 +712,5 @@ drAW2D 0.1.10'daki kalem (kullanıcı telefonda denedi: "güzel olmuş") aynı s
 drAW2D 0.1.10 ile birlikte: GitHub sürümü (etiketi elle başlatılan iş akışı açar), Google Play (`play-Android` AAB'si),
 madematik.com web sürümü ve Projelerim indirme kayıtları.
 
+
+**Sonuç (2026-12-13):** GitHub sürümü v0.1.8 yayında; madematik.com/drAW3D/ web sürümü yüklendi; Play üretim (%100, 178 ülke) 108 (0.1.8) kullanıcı onayıyla incelemeye gönderildi; Projelerim indirme kayıtları için SQL `~/Masaüstü/madematik_projelerim_indirmeler_2026-12-13.sql` (yerel veritabanında denendi, canlıya kullanıcı aktarır); .deb `~/Masaüstü/DEBLER/drAW3D_0.1.8_amd64.deb`.

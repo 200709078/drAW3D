@@ -714,3 +714,22 @@ madematik.com web sürümü ve Projelerim indirme kayıtları.
 
 
 **Sonuç (2026-12-13):** GitHub sürümü v0.1.8 yayında; madematik.com/drAW3D/ web sürümü yüklendi; Play üretim (%100, 178 ülke) 108 (0.1.8) kullanıcı onayıyla incelemeye gönderildi; Projelerim indirme kayıtları için SQL `~/Masaüstü/madematik_projelerim_indirmeler_2026-12-13.sql` (yerel veritabanında denendi, canlıya kullanıcı aktarır); .deb `~/Masaüstü/DEBLER/drAW3D_0.1.8_amd64.deb`.
+
+## Yardımdaki komutlar alfabetik sırada (2026-12-24, kullanıcı isteği; öneri, kodlanmadı)
+
+Kullanıcı: "drAW2D-3D de yardım menüsündeki komutlar alfabetik sırada olmalılar." drAW2D ve drAW3D'de birlikte
+yapılacak; kullanıcı açıkça istemeden kodlanmaz.
+
+- **Bugün:** yardım penceresi (`src/ui/help-popup.ts`) `src/commands/language.ts`'ten üretilir; konular
+  `HELP_TOPICS` sırasıyla, her konunun komutları `LANGUAGE` tablosundaki sırayla gelir. Bu sıra öğretim sırasıdır
+  (Nokta → Doğru → Doğru Parçası …), alfabetik değildir.
+- **Öneri:** sıralama tabloyu elle dizerek değil, pencere üretilirken yapılsın: `localeCompare(…, 'tr')` ile
+  (Ç, Ğ, İ, Ö, Ş, Ü doğru yerde; büyük/küçük harf farkı gözetilmez). Böylece sonradan eklenen komutlar da
+  kendiliğinden sırada olur; komut girişindeki öneriler ve arama etkilenmez.
+- **Seçenekler (karar kullanıcıda):**
+  1. Konular da alfabetik, her konunun içindeki komutlar da alfabetik (önerilen).
+  2. Konular bugünkü öğretim sırasında kalır, yalnız konuların içindeki komutlar alfabetik olur.
+  3. Konu başlıkları kalkar, bütün komutlar tek alfabetik listede.
+- **Dikkat:** konular sıralanırsa bugünkü öğretim sırası kaybolur. "Eğimli Doğru: ax + b",
+  "(<Apsis>, <Ordinat>)", "Kaydırıcı: ad = değer" gibi komut adı olmayan söz dizimi satırları göründükleri ilk
+  sözcüğe göre sıralanır; parantezle başlayanlar en başa düşer (istenirse konunun sonuna alınabilir).

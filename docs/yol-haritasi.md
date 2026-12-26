@@ -735,3 +735,17 @@ yapılacak; kullanıcı açıkça istemeden kodlanmaz.
 - **Dikkat:** konular sıralanırsa bugünkü öğretim sırası kaybolur. "Eğimli Doğru: ax + b",
   "(<Apsis>, <Ordinat>)", "Kaydırıcı: ad = değer" gibi komut adı olmayan söz dizimi satırları göründükleri ilk
   sözcüğe göre sıralanır; parantezle başlayanlar en başa düşer (istenirse konunun sonuna alınabilir).
+
+## Matematik klavyesinde daha büyük yazı (2026-12-26, kullanıcı isteği; kodlanmadı)
+
+Kullanıcı: "drAW2D de (gerekiyorsa 3D de) klavyedeki harfler/sayılar bir tık daha büyük olsun. Bunu da uygulamayı
+unutmayalım. Şimdilik not edelim." drAW2D ve drAW3D'de birlikte yapılır (iki klavye aynı kopya).
+
+- **Bugün:** `src/styles/styles.css` `.math-key` 14 px, komut sekmesindeki tuşlar
+  (`.math-keyboard-commands .math-key`) 11 px.
+- **Öneri:** 14 → 16 px, 11 → 12 px; tuş boyu değişmez. Telefonda dar düzende ve tahta kipinde taşma olmadığı
+  denetlenir.
+- **drAW2D'de uygulandı (2026-12-26/27):** tuşlar 16 px, komut tuşları 13 px (panelin `#rightWrapper *` 12 px kuralı
+  14/11 px'i hiç uygulatmıyormuş; `:is(#rightWrapper, .math-keyboard) .math-key` ile aşıldı). Aynı turda ⌫ ← → ⇥ ⏎
+  karakter yerine çizili SVG simge oldu (⏎ açık mavi, ⌫ açık kırmızı) ve alt panelin Araçlar sekmesinde klavye
+  gizlenir oldu (`setPaused`). drAW3D'ye taşınması kullanıcı isteyince yapılır.

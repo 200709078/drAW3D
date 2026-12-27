@@ -762,3 +762,10 @@ drAW2D 0.1.11'deki değişiklikler aynı kopyalara taşındı:
 - **Testler:** `panel-integration.spec.ts` (yardım sırası, pencerede de), `math-keyboard.spec.ts` "telefon" (yazı boyu,
   simgeler ve renkler, Araçlar sekmesi).
 
+## Yayın 0.1.9 (2026-12-27, kullanıcı isteği: "denedim sorun yok, gönder ve her yerde yayınla")
+
+İçinde: yardımda alfabetik sıra, matematik klavyesinde büyük yazı, çizili ⌫ ← → ⇥ ⏎ simgeleri (⏎ açık mavi, ⌫ açık
+kırmızı) ve Araçlar sekmesinde gizlenen klavye. Kullanıcı önce geçici APK'yı telefonda denedi. GitHub sürümü elle
+başlatılan iş akışıyla; Play'e `play-Android` AAB'si telefondaki Chrome'dan; madematik.com web sürümü; Projelerim indirme
+SQL'i drAW2D 0.1.11 ile birlikte.
+

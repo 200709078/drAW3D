@@ -46,6 +46,32 @@ const ACTIONS: ActionKey[] = [
   { label: '⏎', key: 'Enter', title: 'Gönder', wide: true },
 ]
 
+/**
+ * Drawn icons for the action keys: the arrow and return characters are thin and small in most
+ * system fonts, so the keys were hard to make out on a phone (user report 2026-12-27).
+ */
+const ACTION_ICONS: Record<ActionKey['key'], string[]> = {
+  Backspace: ['M9 5h10.5A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5H9l-6.5-7z', 'M11.5 9l5 6', 'M16.5 9l-5 6'],
+  ArrowLeft: ['M20 12H4', 'M10 6l-6 6 6 6'],
+  ArrowRight: ['M4 12h16', 'M14 6l6 6-6 6'],
+  Tab: ['M3 12h14', 'M12 7l5 5-5 5', 'M21 5v14'],
+  Enter: ['M20 4v8a2 2 0 0 1-2 2H5', 'M10 9l-5 5 5 5'],
+}
+
+function actionIcon(key: ActionKey['key']): SVGSVGElement {
+  const NS = 'http://www.w3.org/2000/svg'
+  const svg = document.createElementNS(NS, 'svg')
+  svg.setAttribute('viewBox', '0 0 24 24')
+  svg.setAttribute('aria-hidden', 'true')
+  svg.classList.add('math-key-icon')
+  for (const d of ACTION_ICONS[key]) {
+    const path = document.createElementNS(NS, 'path')
+    path.setAttribute('d', d)
+    svg.append(path)
+  }
+  return svg
+}
+
 const SHIFT: ShiftKey = { label: '⇧', shift: true, title: 'Büyük/Küçük harf' }
 
 // Turkish Q layout; Shift starts the last row as on a physical keyboard.
@@ -92,6 +118,11 @@ export interface MathKeyboard {
   /** The field the keys type into: the command input unless another field took focus. */
   readonly target: HTMLInputElement
   setOpen(open: boolean): void
+  /**
+   * Hide the keyboard while the bottom sheet shows its tools tab, where it would cover the tools;
+   * it comes back as it was with the algebra tab. A dialog or the help popup still gets it.
+   */
+  setPaused(paused: boolean): void
   /** Back to the command input and the side panel, e.g. when the help popup closes. */
   release(): void
 }
@@ -124,6 +155,8 @@ export function createMathKeyboard(commandInput: HTMLInputElement, panel: HTMLEl
   let host = panel
   /** The field where the user last closed the keyboard; touch focus there does not reopen it. */
   let closedOn: HTMLInputElement | null = null
+  /** The sheet shows its tools tab: the keyboard stays out of the panel (see `setPaused`). */
+  let paused = false
   const keyboard = document.createElement('div')
   keyboard.id = 'mathKeyboard'
   keyboard.className = 'math-keyboard'
@@ -230,13 +263,20 @@ export function createMathKeyboard(commandInput: HTMLInputElement, panel: HTMLEl
     const searchRow = field.closest('.help-search')
     if (searchRow) searchRow.after(keyboard)
     else host.append(keyboard)
-    panel.classList.toggle('has-keyboard', open && !embedded)
+    render()
     if (open) input.inputMode = 'none'
     // A closed dialog takes the keyboard with it; give it back to the command input.
     const dialog = field.closest('dialog')
     dialog?.addEventListener('close', () => {
       if (input === field) attach(commandInput)
     }, { once: true })
+  }
+
+  /** Shown when open, unless paused in the panel; the panel makes room for it only then. */
+  function render(): void {
+    const pausedHere = paused && host === panel
+    keyboard.classList.toggle('is-paused', pausedHere)
+    panel.classList.toggle('has-keyboard', !keyboard.hidden && host === panel && !pausedHere)
   }
 
   function hostFor(field: HTMLInputElement): HTMLElement {
@@ -275,6 +315,15 @@ export function createMathKeyboard(commandInput: HTMLInputElement, panel: HTMLEl
         if (key.wide) button.classList.add('is-wide')
         if ('key' in key) button.classList.add('is-action')
         button.textContent = key.label
+        if ('key' in key) {
+          // The icon is seen; the character stays as the key's (hidden) text.
+          const label = document.createElement('span')
+          label.className = 'math-key-label'
+          label.textContent = key.label
+          button.replaceChildren(actionIcon(key.key), label)
+          if (key.key === 'Enter') button.classList.add('is-enter')
+          if (key.key === 'Backspace') button.classList.add('is-backspace')
+        }
         button.title = key.title ?? key.label
         button.setAttribute('aria-label', button.title)
         if ('shift' in key) {
@@ -306,18 +355,22 @@ export function createMathKeyboard(commandInput: HTMLInputElement, panel: HTMLEl
   host.append(keyboard)
 
   const api: MathKeyboard = {
-    get isOpen() { return !keyboard.hidden },
+    get isOpen() { return !keyboard.hidden && !(paused && host === panel) },
     get target() { return input },
     setOpen(open) {
       if (open) ensureTarget()
       else closedOn = input
       keyboard.hidden = !open
-      panel.classList.toggle('has-keyboard', open && host === panel)
+      render()
       toggle.setAttribute('aria-pressed', String(open))
       toggle.title = open ? 'Matematik klavyesini kapat' : 'Matematik klavyesi'
       // The on-screen keyboard replaces the system one while it is open.
       if (open) input.inputMode = 'none'
       else input.removeAttribute('inputmode')
+    },
+    setPaused(state) {
+      paused = state
+      render()
     },
     release() {
       attach(commandInput)

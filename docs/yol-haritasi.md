@@ -715,7 +715,7 @@ madematik.com web sürümü ve Projelerim indirme kayıtları.
 
 **Sonuç (2026-12-13):** GitHub sürümü v0.1.8 yayında; madematik.com/drAW3D/ web sürümü yüklendi; Play üretim (%100, 178 ülke) 108 (0.1.8) kullanıcı onayıyla incelemeye gönderildi; Projelerim indirme kayıtları için SQL `~/Masaüstü/madematik_projelerim_indirmeler_2026-12-13.sql` (yerel veritabanında denendi, canlıya kullanıcı aktarır); .deb `~/Masaüstü/DEBLER/drAW3D_0.1.8_amd64.deb`.
 
-## Yardımdaki komutlar alfabetik sırada (2026-12-24, kullanıcı isteği; seçenek 1 seçildi, kodlanmadı)
+## Yardımdaki komutlar alfabetik sırada (2026-12-24, kullanıcı isteği; seçenek 1 seçildi; 2026-12-27 yerelde uygulandı)
 
 Kullanıcı: "drAW2D-3D de yardım menüsündeki komutlar alfabetik sırada olmalılar." drAW2D ve drAW3D'de birlikte
 yapılacak; kullanıcı açıkça istemeden kodlanmaz.
@@ -736,7 +736,7 @@ yapılacak; kullanıcı açıkça istemeden kodlanmaz.
   "(<Apsis>, <Ordinat>)", "Kaydırıcı: ad = değer" gibi komut adı olmayan söz dizimi satırları göründükleri ilk
   sözcüğe göre sıralanır; parantezle başlayanlar en başa düşer (istenirse konunun sonuna alınabilir).
 
-## Matematik klavyesinde daha büyük yazı (2026-12-26, kullanıcı isteği; kodlanmadı)
+## Matematik klavyesinde daha büyük yazı (2026-12-26, kullanıcı isteği; 2026-12-27 yerelde uygulandı)
 
 Kullanıcı: "drAW2D de (gerekiyorsa 3D de) klavyedeki harfler/sayılar bir tık daha büyük olsun. Bunu da uygulamayı
 unutmayalım. Şimdilik not edelim." drAW2D ve drAW3D'de birlikte yapılır (iki klavye aynı kopya).
@@ -749,3 +749,16 @@ unutmayalım. Şimdilik not edelim." drAW2D ve drAW3D'de birlikte yapılır (iki
   14/11 px'i hiç uygulatmıyormuş; `:is(#rightWrapper, .math-keyboard) .math-key` ile aşıldı). Aynı turda ⌫ ← → ⇥ ⏎
   karakter yerine çizili SVG simge oldu (⏎ açık mavi, ⌫ açık kırmızı) ve alt panelin Araçlar sekmesinde klavye
   gizlenir oldu (`setPaused`). drAW3D'ye taşınması kullanıcı isteyince yapılır.
+
+### Uygulama (2026-12-27, kullanıcı: "evet, alfabetik yardımı ve klavyeyi drAW3D'de yerelde uygula.")
+
+drAW2D 0.1.11'deki değişiklikler aynı kopyalara taşındı:
+- **Yardım:** `language.ts` `helpInOrder` (Türkçe sıralayıcı; konular ve konu içindeki satırlar alfabetik); yardım
+  penceresi onu kullanır. Konular: Açı, Açınım, Ad Verme, Cisimler, Doğrular, Düzgün Çokyüzlüler, Düzlem, Kesit, Nokta,
+  Ölçümler, Parametre, Yapılar. Parantezle başlayan satırlar (ör. `(<x>, <y>, <z>)`) konunun başına düşer.
+- **Klavye:** tuşlar 16 px, komut tuşları 13 px (`:is(#rightWrapper, .math-keyboard) .math-key`); ⌫ ← → ⇥ ⏎ çizili SVG
+  simgeli, ⏎ açık mavi, ⌫ açık kırmızı; telefonda alt panelin Araçlar sekmesinde klavye gizlenir, Cebir'de olduğu gibi
+  geri gelir (`setPaused`, `side-panel.ts` `onTab`).
+- **Testler:** `panel-integration.spec.ts` (yardım sırası, pencerede de), `math-keyboard.spec.ts` "telefon" (yazı boyu,
+  simgeler ve renkler, Araçlar sekmesi).
+

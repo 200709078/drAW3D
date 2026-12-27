@@ -64,3 +64,51 @@ test.describe('akıllı tahta', () => {
     await expect(input(page)).toHaveValue('7')
   })
 })
+
+test.describe('telefon', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/')
+    await page.waitForFunction(() => (window.drAW3DApp?.frames() ?? 0) > 0)
+    await page.locator('#panelHandle').tap()
+    await input(page).tap()
+    await expect(keyboard(page)).toBeVisible()
+  })
+
+  const key = (page: Page, label: string) => keyboard(page).locator('.math-keyboard-page:not([hidden]) .math-key').filter({
+    has: page.locator(`xpath=self::*[normalize-space(.)="${label}"]`),
+  })
+
+  test('tuş yazıları büyük; ⌫ ← → ⇥ ⏎ çizili simgeli, ⏎ açık mavi, ⌫ açık kırmızı', async ({ page }) => {
+    await expect(key(page, '7')).toHaveCSS('font-size', '16px')
+    for (const label of ['⌫', '←', '→', '⇥', '⏎']) {
+      const icon = (await key(page, label).locator('svg.math-key-icon').boundingBox())!
+      expect(icon.width).toBeGreaterThanOrEqual(22)
+    }
+    await expect(key(page, '⏎')).toHaveCSS('background-color', 'rgb(219, 234, 254)')
+    await expect(key(page, '⏎')).toHaveCSS('color', 'rgb(29, 78, 216)')
+    await expect(key(page, '⌫')).toHaveCSS('background-color', 'rgb(253, 232, 232)')
+    await expect(key(page, '⌫')).toHaveCSS('color', 'rgb(185, 28, 28)')
+    await page.locator('#keyboardtab-commands').tap()
+    await expect(keyboard(page).locator('.math-keyboard-commands .math-key').first()).toHaveCSS('font-size', '13px')
+    await page.locator('#keyboardtab-numbers').tap()
+    await key(page, '7').tap()
+    await key(page, '⌫').tap()
+    await expect(input(page)).toHaveValue('')
+  })
+
+  test('Araçlar sekmesinde klavye gizlenir, Cebir’e dönünce yeniden görünür', async ({ page }) => {
+    await page.locator('#tabTools').tap()
+    await expect(keyboard(page)).toBeHidden()
+    await expect(page.locator('#rightWrapper')).not.toHaveClass(/has-keyboard/)
+    await page.locator('#tabAlgebra').tap()
+    await expect(keyboard(page)).toBeVisible()
+    await expect(page.locator('#rightWrapper')).toHaveClass(/has-keyboard/)
+    await page.locator('#keyboardToggle').tap()
+    await page.locator('#tabTools').tap()
+    await page.locator('#tabAlgebra').tap()
+    await expect(keyboard(page)).toBeHidden()
+  })
+})
+

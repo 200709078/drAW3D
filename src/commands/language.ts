@@ -72,7 +72,7 @@ export interface HelpTopic {
   note?: string
 }
 
-/** Help order. */
+/** The topics' notes; the help window lists the topics alphabetically (`helpInOrder`). */
 export const HELP_TOPICS: readonly HelpTopic[] = [
   { title: 'Nokta', note: 'Koordinatlar (x, y, z); y yukarı yöndür' },
   { title: 'Doğrular' },
@@ -138,4 +138,20 @@ export function matchingTemplates(prefix: string): LanguageEntry[] {
   const typed = normalizedName(prefix)
   if (!typed) return []
   return LANGUAGE.filter(entry => entry.command && COMMAND_NAMES[entry.command].some(name => normalizedName(name).startsWith(typed)))
+}
+
+const collator = new Intl.Collator('tr', { sensitivity: 'base', numeric: true })
+
+/**
+ * The help window's order (user decision 2026-12-24): topics alphabetically, and in each topic its
+ * entries alphabetically by what they show first, so commands added later fall into place.
+ */
+export function helpInOrder(): { topic: HelpTopic; entries: LanguageEntry[] }[] {
+  const shown = (entry: LanguageEntry) => entry.syntax || entry.examples[0] || ''
+  return [...HELP_TOPICS]
+    .sort((first, second) => collator.compare(first.title, second.title))
+    .map(topic => ({
+      topic,
+      entries: LANGUAGE.filter(entry => entry.topic === topic.title).sort((first, second) => collator.compare(shown(first), shown(second))),
+    }))
 }

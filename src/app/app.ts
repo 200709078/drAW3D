@@ -782,7 +782,7 @@ export function startApp(): void {
     settle()
     // The panel's new state is applied after this callback.
     window.setTimeout(refresh)
-  })
+  }, tab => mathKeyboard.setPaused(tab === 'tools'))
 
   const commandInput = document.getElementById('giris') as HTMLInputElement
   const help = createHelpPopup({

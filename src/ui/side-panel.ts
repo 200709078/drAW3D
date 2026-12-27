@@ -36,7 +36,7 @@ function required<Element extends HTMLElement>(id: string): Element {
  * narrow screen the bottom sheet opens and closes by its own handle: a tap, a swipe up or a
  * tab opens it; a tap or a drag down closes it.
  */
-export function createSidePanel(onToggle: () => void): SidePanel {
+export function createSidePanel(onToggle: () => void, onTab?: (tab: PanelTab) => void): SidePanel {
   const wrapper = required<HTMLElement>('rightWrapper')
   const toolbar = required<HTMLElement>('mainToolbar')
   const toggle = required<HTMLButtonElement>('btnCalc')
@@ -84,6 +84,7 @@ export function createSidePanel(onToggle: () => void): SidePanel {
         tabs[name].setAttribute('aria-selected', String(name === tab))
         pages[name].hidden = name !== tab
       }
+      onTab?.(tab)
     },
   }
   const setOpen = (open: boolean) => {

@@ -1,4 +1,4 @@
-import { HELP_TOPICS, LANGUAGE } from '../commands/language'
+import { helpInOrder } from '../commands/language'
 
 const normalize = (text: string) => text.trim().toLocaleLowerCase('tr-TR')
 
@@ -10,10 +10,9 @@ export interface HelpPopupOptions {
   onClose?(): void
 }
 
-/** Topics and examples from the language table, as H4 headings followed by their entries. */
+/** Topics and examples from the language table, alphabetically, as H4 headings followed by their entries. */
 function renderTopics(section: HTMLElement): void {
-  for (const topic of HELP_TOPICS) {
-    const entries = LANGUAGE.filter(entry => entry.topic === topic.title)
+  for (const { topic, entries } of helpInOrder()) {
     const heading = document.createElement('h4')
     heading.textContent = topic.title
     section.append(heading)

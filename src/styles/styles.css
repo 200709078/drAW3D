@@ -942,8 +942,17 @@ code.example:hover {
 	background: #ffffff;
 	color: #182033;
 	font-family: system-ui, sans-serif;
-	font-size: 14px;
 	cursor: pointer;
+}
+
+/* The panel sets every element to 12px (`#rightWrapper *`); :is() outweighs it, so the keys have the
+ same, larger letters in the panel, a dialog and the help window (user request 2026-12-26). */
+:is(#rightWrapper, .math-keyboard) .math-key {
+	font-size: 16px;
+}
+
+:is(#rightWrapper, .math-keyboard) .math-keyboard-commands .math-key {
+	font-size: 13px;
 }
 
 .math-key:active {
@@ -952,6 +961,61 @@ code.example:hover {
 
 .math-key.is-action {
 	background: #e2e8f0;
+}
+
+/* ⌫ ← → ⇥ ⏎ are drawn icons: the characters are thin and small on a phone (user report 2026-12-27). */
+.math-key-icon {
+	display: block;
+	width: 24px;
+	height: 24px;
+	margin: auto;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2.4;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	pointer-events: none;
+}
+
+.math-key-label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.math-key.is-action:not(.is-shift) {
+	color: #0f172a;
+}
+
+/* ⏎ sends the command: it stands out in the panel's light blue, like a selected tab (the first,
+ dark blue was too strong, user 2026-12-27). */
+.math-key.is-action.is-enter {
+	border-color: #93b4e6;
+	background: #dbeafe;
+	color: #1d4ed8;
+}
+
+.math-key.is-action.is-enter:active {
+	background: #bfdbfe;
+}
+
+/* ⌫ erases: a light red (user request 2026-12-27). */
+.math-key.is-action.is-backspace {
+	border-color: #f3b4b4;
+	background: #fde8e8;
+	color: #b91c1c;
+}
+
+.math-key.is-action.is-backspace:active {
+	background: #fbd0d0;
+}
+
+/* The sheet's tools tab: the keyboard waits out of sight (`setPaused`). */
+.math-keyboard.is-paused {
+	display: none;
 }
 
 /* Shift: highlighted for the next letter, underlined while locked. */
@@ -982,7 +1046,6 @@ code.example:hover {
 	height: 34px;
 	overflow: hidden;
 	padding: 0 6px;
-	font-size: 11px;
 	text-align: left;
 	text-overflow: ellipsis;
 	white-space: nowrap;

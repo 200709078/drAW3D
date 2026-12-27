@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { HELP_TOPICS, LANGUAGE, helpInOrder } from '../src/commands/language'
 import type { GeometryObject, PolyhedronObject } from '../src/geometry/types'
 
 async function open(page: Page): Promise<string[]> {
@@ -66,6 +67,27 @@ test('yardım penceresi komut dilinden üretilir; örnek girişe yazılır', asy
   await page.locator('code.example', { hasText: 'Hacim(silindir1)' }).click()
   await expect(page.locator('#help-popup')).toBeHidden()
   await expect(page.locator('#giris')).toHaveValue('Hacim(silindir1)')
+})
+
+test('yardımda konular ve konuların içindeki satırlar alfabetik sırada (kullanıcı kararı 2026-12-24)', async ({ page }) => {
+  const collator = new Intl.Collator('tr', { sensitivity: 'base', numeric: true })
+  const order = helpInOrder()
+  const titles = order.map(({ topic }) => topic.title)
+  expect(titles).toEqual([
+    'Açı', 'Açınım', 'Ad Verme', 'Cisimler', 'Doğrular', 'Düzgün Çokyüzlüler', 'Düzlem', 'Kesit', 'Nokta', 'Ölçümler',
+    'Parametre', 'Yapılar',
+  ])
+  expect(titles).toHaveLength(HELP_TOPICS.length)
+  // Every entry is shown once, in its topic, sorted by what it shows first.
+  expect(order.flatMap(({ entries }) => entries)).toHaveLength(LANGUAGE.length)
+  for (const { entries } of order) {
+    const shown = entries.map(entry => entry.syntax || entry.examples[0])
+    expect(shown).toEqual([...shown].sort(collator.compare))
+  }
+  await open(page)
+  await page.locator('#helpMenuButton').click()
+  await expect(page.locator('#help-popup')).toBeVisible()
+  await expect(page.locator('.help-topic > summary')).toHaveText(titles)
 })
 
 test('matematik klavyesi imlece yazar ve ⏎ gönderir', async ({ page }) => {

@@ -70,6 +70,12 @@ drAW3D ücretsizdir. Öneri ve sorunlar için: destek@madematik.com
 
 Play Console'da sürüm oluşturulurken `<tr-TR>` ile `</tr-TR>` arasına yazılır. En yenisi üstte.
 
+### 0.1.9
+
+<!-- not-0.1.9 -->
+Yardımdaki konular ve komutlar alfabetik sırada. Matematik klavyesinin yazıları büyüdü; silme, yön ve gönder tuşları daha belirgin (gönder mavi, silme kırmızı). Telefonda Araçlar sekmesine geçince klavye araçların önünü kapatmaz.
+<!-- /not-0.1.9 -->
+
 ### 0.1.8
 
 <!-- not-0.1.8 -->

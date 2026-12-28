@@ -5,6 +5,17 @@ nesne kartlarını, komut girişini ve önerilen özelliklerin hepsini plana ald
 Uygulananlar "Uygulandı" notuyla işaretlidir. Sıra bir öneridir; neyin ne zaman
 yapılacağına kullanıcı karar verir ve her adımdan sonra durulur.
 
+## Play Console önerileri (2026-12-29, üretim sürüm kontrol panelinden; öneri, kodlanmadı)
+
+Kullanıcı: "diğer uygulamalarda da buna benzer öneriler varsa dikkate alalım gerekli olanları". Yayını
+engellemiyorlar; kullanıcı istemeden uygulanmaz. Kilitlenme ve ANR yok.
+- **Kenardan kenara ekran (Android 15, SDK 35+):** Play `EdgeToEdge.enable()` çağırmayan her uygulamaya bu uyarıyı
+  veriyor. Uygulama Capacitor 8 (hedef SDK 36); Capacitor'ın SystemBars'ı içeriği sistem çubuklarının dışında
+  tutuyor, telefonda çubuk altında kalan içerik görülmedi. Değerlendirme: şimdilik gerekli değil; Android 15+ bir
+  cihazda (çentikli, gezinme çubuklu) bir kez bakılmalı.
+- **R8 (minify) kapalı:** isteğe bağlı; paketin çoğu web dosyası olduğundan kazanç küçük, Capacitor eklentileri için
+  keep kuralları ve cihazda deneme gerekir. Değerlendirme: gerekli değil.
+
 ## Debian paketi ve lintian (2026-12-28, kullanıcı isteği: drAW'daki düzeltmeler drAW2D, drAW3D, awPDF, awDOC ve awCELL'e de)
 
 drAW'da yapılanın aynısı (Pardus Yazılım Merkezi başvurusu hazırlığı; bkz. drAW `docs/yol-haritasi.md`).

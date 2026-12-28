@@ -59,6 +59,7 @@ GitHub Releases is the only place packages are published; madematik.com and the 
 - **Shared files:** the workflow and `scripts/release-assets.mjs` are identical copies in drAW, drAW2D, drAW3D and awPDF (app name and version come from `package.json`) — change all four together. The Android job skips itself in a project without `android/` (all four have one). Actions: `checkout`/`setup-node`/`upload-artifact` v7, `download-artifact` v8 (Node 24).
 - **Trigger quirk:** push a new or changed workflow file before the tag; a tag pushed in the same push as a new workflow did not trigger it.
 - **Metadata:** license MIT (same text in all four repos), deb `Section: education`, `.desktop` categories include `Education`.
+- **Debian/lintian (2026-12-28, as in drAW):** `build.deb.fpm` gives the deb's synopsis and long Turkish description (electron-builder's own leaves the synopsis empty; keep lines ≤ 79 chars), `build/linux/copyright` (DEP-5) goes to `/usr/share/doc/<package>/copyright`, `deb.depends` = electron-builder's defaults + `libc6`, `scripts/after-pack-linux.cjs` (afterPack, Linux only; the same file in drAW, drAW2D, drAW3D, awPDF, awDOC and awCELL) drops group/other write bits in the app folder and makes the bundled `.so` files 0644 and strips them, and `files` excludes `node_modules/@capacitor` (Android only, bundled into `dist/`). Remaining lintian errors (`dir-or-file-in-opt`, `embedded-library`) are Electron's and stay (the user's decision; Pardus's own repository ships ~30 Electron apps like this).
 
 ## Shared code with drAW2D
 

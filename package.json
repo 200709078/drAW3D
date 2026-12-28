@@ -67,9 +67,11 @@
     "files": [
       "dist/**/*",
       "dist-electron/**/*",
-      "package.json"
+      "package.json",
+      "!node_modules/@capacitor/**"
     ],
     "asar": true,
+    "afterPack": "scripts/after-pack-linux.cjs",
     "linux": {
       "target": [
         "AppImage",
@@ -87,7 +89,24 @@
       }
     },
     "deb": {
-      "packageCategory": "education"
+      "packageCategory": "education",
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0",
+        "libc6"
+      ],
+      "fpm": [
+        "--description",
+        "3B geometri ve açınım uygulaması\ndrAW3D, matematik derslerinde uzay geometrisi ve cisimlerin açınımları için\ntasarlanmış bir uygulamadır. Bilgisayarda, tablette, telefonda ve sınıftaki\nakıllı tahtada çalışır.\n\nPrizma, piramit, kesik piramit, silindir, koni, kesik koni, küre ve beş\ndüzgün çokyüzlü; kaydırıcıyla ya da canlandırarak açılan açınımlar, küpün\n11 açınımı, yapıştırma paylı yazdırma, PDF ve SVG. Taban alanı, yüzey alanı,\nhacim, uzunluk, uzaklık ve açı; uzayda nokta, doğru, düzlem, kesişim,\nizdüşüm ve kesitler; kaydırıcılar ve Türkçe komutlar.\n\nReklam yoktur, hesap istemez, hiçbir veri toplamaz. Android sürümü Google\nPlay'de, web sürümü madematik.com/drAW3D adresinde yayındadır.",
+        "build/linux/copyright=/usr/share/doc/draw3d/copyright"
+      ]
     },
     "win": {
       "target": "nsis",

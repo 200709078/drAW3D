@@ -803,3 +803,18 @@ yüklendi; Play üretim (%100, hedeflenen tüm ülkeler) 109 (0.1.9) yüklendi v
 birlikte `~/Masaüstü/madematik_projelerim_indirmeler_2026-12-27_drAW2D-0.1.11_drAW3D-0.1.9.sql` (yerel veritabanında
 denendi, canlıya kullanıcı aktarır); .deb `~/Masaüstü/drAW3D_0.1.9_amd64.deb`. Deneme APK'sı telefondan kaldırıldı.
 
+## Pardus Yazılım Merkezi başvurusu (2026-12-29)
+
+Kullanıcı: "evet hazırla, sürümleri de çıkar. her yerde de yayınla. her birinin pardusa gönderme mesajlarını da hazırla
+göreyim. benden onay almadan pardusa gönderme." drAW'ın başvurusu 2026-12-29'da webden gönderildi (ayrıntılar drAW'ın
+yol haritasında); bu uygulamanınki hazır, **kullanıcı onayı olmadan gönderilmez.**
+
+- README: indirme bağlantıları (Google Play, web dahil) ve "Pardus'ta kurulum ve kaldırma" bölümü eklendi.
+- Paket: drAW3D 0.1.10 çıktı (GitHub, web, USB, Play incelemede, Projelerim SQL'i). GitHub deb'inde izinler 0755/0644, Türkçe açıklama, telif dosyası var; lintian'da yalnız
+  `dir-or-file-in-opt` ve `embedded-library` kaldı (kullanıcı kararıyla kalıyor).
+- Kaldırma denemesi (bu bilgisayarda): `apt remove draw3d` ve `apt purge draw3d` programı, komutu ve menü kaydını siler;
+  `~/.config/drAW3D` yerinde kalır; son sürüm temiz kuruldu, yazılabilir dosya yok, `.desktop` geçerli.
+- Öneri formu (apps.pardus.org.tr/suggestapp, webden): Uygulama Adı drAW3D; Web Sitesi madematik.com; Adınız Adem VAROL;
+  E-Posta ademvarol@madematik.com (telefon formda yok, yazılmaz). "Neden" taslağı (447 karakter, sınır 500;
+  drAW'ın onaylanan metniyle aynı kalıpta, kullanıcıya gösterilecek):
+  "drAW3D, ücretsiz ve açık kaynaklı (MIT) bir 3B geometri ve cisim açınımı uygulamasıdır; prizma, piramit, silindir, koni, küre ve düzgün çokyüzlüler, kaydırıcıyla açılan cisim açınımları, açınımı gerçek ölçekte yazdırma ve düzlemle kesit alma gibi özellikler sunar. Reklam ve veri toplama yoktur. Android sürümü Google Play'de, web sürümü madematik.com/drAW3D adresinde yayınlanmıştır. Kaynak kodu ve deb paketi: https://github.com/200709078/drAW3D"

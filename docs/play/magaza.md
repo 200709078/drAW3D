@@ -70,6 +70,12 @@ drAW3D ücretsizdir. Öneri ve sorunlar için: destek@madematik.com
 
 Play Console'da sürüm oluşturulurken `<tr-TR>` ile `</tr-TR>` arasına yazılır. En yenisi üstte.
 
+### 0.1.10
+
+<!-- not-0.1.10 -->
+Bilgisayar sürümünün Linux (Pardus) kurulum paketi Debian kurallarına uyduruldu, uygulama dosyalarının izinleri düzeltildi. Telefonda görünen bir değişiklik yok.
+<!-- /not-0.1.10 -->
+
 ### 0.1.9
 
 <!-- not-0.1.9 -->

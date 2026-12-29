@@ -807,7 +807,7 @@ denendi, canlıya kullanıcı aktarır); .deb `~/Masaüstü/drAW3D_0.1.9_amd64.d
 
 Kullanıcı: "evet hazırla, sürümleri de çıkar. her yerde de yayınla. her birinin pardusa gönderme mesajlarını da hazırla
 göreyim. benden onay almadan pardusa gönderme." drAW'ın başvurusu 2026-12-29'da webden gönderildi (ayrıntılar drAW'ın
-yol haritasında); bu uygulamanınki hazır, **kullanıcı onayı olmadan gönderilmez.**
+yol haritasında); bu uygulamanınki hazırdı; kullanıcı onayıyla ("diğer uygulamaların formlarını da gönderelim beklemeyelim") **2026-12-29 08:57 (ilk deneme 08:45'te Pardus'un art arda gönderim sınırına takıldı: `{"status": false, "flood": true}`) webden gönderildi**, sunucu "Başarılı !" yanıtı verdi. Pardus art arda gönderimi sınırlıyor; formlar 15 dakika arayla gönderildi. Gönderilen öneriler hiçbir yerde listelenmez; yanıt ademvarol@madematik.com'a gelir.
 
 - README: indirme bağlantıları (Google Play, web dahil) ve "Pardus'ta kurulum ve kaldırma" bölümü eklendi.
 - Paket: drAW3D 0.1.10 çıktı (GitHub, web, USB, Play incelemede, Projelerim SQL'i). GitHub deb'inde izinler 0755/0644, Türkçe açıklama, telif dosyası var; lintian'da yalnız

@@ -12,12 +12,27 @@ Windows NSIS) çalışır.
 
 Uygulamanın son sürümü (bağlantılar her zaman en yeni sürümü indirir):
 
-- **Windows 10/11 (64-bit):** [drAW3D-win-x64.exe](https://github.com/200709078/drAW3D/releases/latest/download/drAW3D-win-x64.exe)
 - **Linux DEB (Pardus, Debian, Ubuntu):** [drAW3D-linux-amd64.deb](https://github.com/200709078/drAW3D/releases/latest/download/drAW3D-linux-amd64.deb)
 - **Linux AppImage:** [drAW3D-linux-x86_64.AppImage](https://github.com/200709078/drAW3D/releases/latest/download/drAW3D-linux-x86_64.AppImage)
-- **Android 7.0 ve üstü (telefon, tablet):** [drAW3D-android.apk](https://github.com/200709078/drAW3D/releases/latest/download/drAW3D-android.apk) — Play Store dışından kurulur; Android bir kez "bilinmeyen uygulamaları yükleme" izni ister.
+- **Windows 10/11 (64-bit):** [drAW3D-win-x64.exe](https://github.com/200709078/drAW3D/releases/latest/download/drAW3D-win-x64.exe)
+- **Android:** [Google Play](https://play.google.com/store/apps/details?id=com.madematik.draw3d) ya da [drAW3D-android.apk](https://github.com/200709078/drAW3D/releases/latest/download/drAW3D-android.apk)
+- **Web:** [madematik.com/drAW3D](https://madematik.com/drAW3D/) (kurulum gerektirmez)
 
-Bütün sürümler, kurulum adımları ve SHA-256 değerleri: [Releases](https://github.com/200709078/drAW3D/releases).
+Bütün sürümler, sürüm notları ve SHA-256 değerleri: [Releases](https://github.com/200709078/drAW3D/releases).
+
+## Pardus'ta kurulum ve kaldırma
+
+```bash
+sudo apt install ./drAW3D-linux-amd64.deb   # kurar; bağımlılıkları depodan tamamlar
+sudo apt remove draw3d                      # kaldırır
+sudo apt purge draw3d                       # kaldırır, paket ayarlarıyla birlikte
+```
+
+Paketin adı ve komutu `draw3d`; uygulama menüde **Eğitim** altında çıkar. Program `/opt/drAW3D`
+klasörüne kurulur. Yeni sürüm, eskisinin üstüne aynı komutla kurulur.
+
+Ayarlar ve uygulamanın kendi kayıtları (son açılan dosyalar gibi) her kullanıcının `~/.config/drAW3D`
+klasöründe tutulur; paketi kaldırmak bunları silmez. Kaydettiğiniz çizimler (`.drw3`) kaydettiğiniz yerde kalır.
 
 ## Özellikler
 
